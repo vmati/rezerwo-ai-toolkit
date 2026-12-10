@@ -99,6 +99,28 @@ public sealed class RoomWeeklyBookingsTests
     }
 
     [Test]
+    public async Task Admin_can_filter_by_office()
+    {
+        using var app = new ApiFactory();
+        using var client = Client(app, "9");
+
+        var rooms = await client.GetFromJsonAsync<JsonElement[]>("/admin/rooms?officeId=2");
+
+        Assert.That(rooms!.Select(r => r.GetProperty("id").GetInt32()), Is.EqualTo(new[] { 7, 8, 9 }));
+    }
+
+    [Test]
+    public async Task Anonymous_request_is_unauthorized()
+    {
+        using var app = new ApiFactory();
+        using var client = app.CreateClient();
+
+        using var response = await client.GetAsync("/admin/rooms");
+
+        Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.Unauthorized));
+    }
+
+    [Test]
     public async Task Employee_cannot_read_weekly_counts()
     {
         using var app = new ApiFactory();

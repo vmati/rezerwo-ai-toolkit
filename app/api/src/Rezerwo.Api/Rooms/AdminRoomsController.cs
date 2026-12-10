@@ -14,13 +14,13 @@ public sealed class AdminRoomsController(Db db, RoomStatsService stats) : Contro
     [HttpGet]
     public async Task<IActionResult> List([FromQuery] int? officeId)
     {
+        if (officeId is not null && !AllowedOffice(officeId.Value))
+            return Forbid();
         if (!User.IsInRole("admin"))
         {
-            if (!int.TryParse(User.FindFirst("office_id")?.Value, out var ownOffice))
+            officeId = OwnOffice();
+            if (officeId is null)
                 return Forbid();
-            if (officeId is not null && officeId != ownOffice)
-                return Forbid();
-            officeId = ownOffice;
         }
         return Ok(await stats.ListWithWeeklyBookings(officeId));
     }
@@ -78,7 +78,8 @@ public sealed class AdminRoomsController(Db db, RoomStatsService stats) : Contro
     }
 
     private bool AllowedOffice(int officeId) =>
-        User.IsInRole("admin")
-        || int.TryParse(User.FindFirst("office_id")?.Value, out var ownOffice)
-            && ownOffice == officeId;
+        User.IsInRole("admin") || OwnOffice() == officeId;
+
+    private int? OwnOffice() =>
+        int.TryParse(User.FindFirst("office_id")?.Value, out var ownOffice) ? ownOffice : null;
 }
