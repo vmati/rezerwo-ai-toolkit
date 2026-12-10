@@ -36,7 +36,7 @@ Nagłówek:
   najważniejszej zmiany zachowania, a pozostałe wymień w treści.
 - `obszar` to główny moduł lub plik, którego dotyczy zmiana, małymi literami, np. `refunds`, `money`.
 - `temat` w trybie rozkazującym, małą literą, bez kropki na końcu, np. `add cooling-off period`.
-- Gdy zmiana łamie zgodność, dodaj `!` przed dwukropkiem: `feat(bookings)!: ...`.
+- Gdy zmiana łamie zgodność, dodaj wykrzyknik przed dwukropkiem w nagłówku, np. `feat(bookings)!: ...`.
 
 Treść (oddzielona pustą linią):
 
