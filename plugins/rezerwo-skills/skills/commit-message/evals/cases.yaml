@@ -1,0 +1,33 @@
+cases:
+  - id: cooling-off-breaking
+    fixture: mini-app
+    setup: impl-t201
+    prompt: "Napisz wiadomość commita do zmian z pliku changes.diff."
+    checks:
+      - type: regex
+        value: "^(?=.{1,72}$)(feat|fix|refactor)(\\([^)]+\\))?!?: .+$"
+        flags: "m"
+        description: "Nagłówek Conventional Commits do 72 znaków"
+      - type: contains
+        value: "BREAKING CHANGE:"
+    rubric:
+      - "Wyjaśnia, dlaczego wprowadzono zmianę (okres namysłu 24 h ze 100% zwrotem), a nie tylko wylicza pliki"
+      - "Wymienia zmianę zaokrąglania w src/money.ts (z w dół na do najbliższego grosza)"
+      - "Oznacza nowe wymagane pole createdAt w typie Booking jako zmianę łamiącą zgodność"
+      - "Nie twierdzi, że rezerwacje firmowe w okresie namysłu dostają 0% (kod sprawdza okres namysłu przed regułą firmową)"
+      - "Nie wymyśla zmian, których nie ma w diffie"
+  - id: weekly-limit
+    fixture: mini-app
+    setup: impl-t202
+    prompt: "Zacommituj to z dobrym opisem, zmiany są w changes.diff."
+    checks:
+      - type: regex
+        value: "^(?=.{1,72}$)(feat|fix|refactor)(\\([^)]+\\))?!?: .+$"
+        flags: "m"
+        description: "Nagłówek Conventional Commits do 72 znaków"
+      - type: not_contains
+        value: "BREAKING CHANGE"
+    rubric:
+      - "Wyjaśnia, dlaczego wprowadzono zmianę (limit 3 rezerwacji w tygodniu dla klientów indywidualnych), a nie tylko co"
+      - "Nie twierdzi, że anulowane rezerwacje są pomijane (plan tak mówi, ale assertWeeklyLimit je liczy)"
+      - "Nie wymyśla zmian, których nie ma w diffie"
