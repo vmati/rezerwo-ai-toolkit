@@ -7,8 +7,24 @@ using Rezerwo.Api.Infrastructure;
 namespace Rezerwo.Api.Rooms;
 
 [ApiController, Authorize(Roles = "office_manager,admin"), Route("admin/rooms")]
-public sealed class AdminRoomsController(Db db) : ControllerBase
+public sealed class AdminRoomsController(Db db, RoomStatsService stats) : ControllerBase
 {
+    // Active rooms with the number of bookings in the current week (REZ-101).
+    // An office manager sees only rooms of their own office; an admin sees all offices.
+    [HttpGet]
+    public async Task<IActionResult> List([FromQuery] int? officeId)
+    {
+        if (!User.IsInRole("admin"))
+        {
+            if (!int.TryParse(User.FindFirst("office_id")?.Value, out var ownOffice))
+                return Forbid();
+            if (officeId is not null && officeId != ownOffice)
+                return Forbid();
+            officeId = ownOffice;
+        }
+        return Ok(await stats.ListWithWeeklyBookings(officeId));
+    }
+
     [HttpPost]
     public async Task<IActionResult> Create(RoomRequest request)
     {

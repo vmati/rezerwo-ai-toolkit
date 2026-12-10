@@ -5,6 +5,7 @@ using Rezerwo.Api.Infrastructure;
 using Rezerwo.Api.Infrastructure.DevAuth;
 using Rezerwo.Api.Pricing;
 using Rezerwo.Api.Maintenance;
+using Rezerwo.Api.Rooms;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddSingleton<TimeProvider>(TimeProvider.System);
@@ -14,6 +15,7 @@ builder.Services.AddSingleton<BookingService>();
 builder.Services.AddSingleton<AccessService>();
 builder.Services.AddSingleton<BillingMgr>();
 builder.Services.AddSingleton<MaintenanceService>();
+builder.Services.AddSingleton<RoomStatsService>();
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddDevAuthentication(builder.Environment);

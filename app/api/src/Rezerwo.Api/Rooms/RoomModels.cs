@@ -10,6 +10,17 @@ public sealed record Room(
     bool is_active
 );
 
+public sealed record RoomWeeklyStats(
+    int id,
+    int office_id,
+    string name,
+    int capacity,
+    int hourly_rate_minor,
+    string[]? equipment,
+    bool is_active,
+    int bookings_this_week
+);
+
 public sealed record Office(
     int id,
     string code,
